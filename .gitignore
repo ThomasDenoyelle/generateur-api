@@ -1,0 +1,65 @@
+# Dépendances
+node_modules/
+.pnpm-store/
+.bun/
+
+# Build & Sorties de compilation
+dist/
+build/
+output/
+.output/
+.vercel/
+.netlify/
+
+# Cloudflare Workers / Pages (Wrangler)
+.wrangler/
+Worker-*.js
+*.tsbuildinfo
+
+# Fichiers d'environnement & Secrets
+.env
+.env.*
+!.env.example
+!.env.template
+
+# Logs et rapports
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+.pnpm-debug.log*
+diagnostic/
+
+# Caches divers (TypeScript, Vite, ESLint, Jest, etc.)
+.cache/
+.eslintcache
+.stylelintcache
+.parcel-cache/
+.temp/
+tmp/
+.vite/
+
+# Éditeurs et IDE (VS Code, WebStorm, etc.)
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Système d'exploitation
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
