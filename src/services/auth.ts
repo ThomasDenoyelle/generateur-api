@@ -75,3 +75,24 @@ export async function loginUser({
 
   return { token };
 }
+
+export async function verifyToken(token: string) {
+  try {
+    const decoded = jsonwebtoken.verify(
+      token,
+      process.env.JWT_SECRET as string,
+    ) as any;
+
+    const user = await prisma.user.findUnique({
+      where: { id: decoded.id },
+    });
+
+    if (!user) {
+      throw new Error("User not found");
+    }
+
+    return { id: user.id, email: user.email };
+  } catch (e) {
+    throw new Error("Invalid or Expired JWT Token");
+  }
+}
