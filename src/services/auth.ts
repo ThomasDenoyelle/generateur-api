@@ -23,3 +23,30 @@ async function isExistingUser(
   return existingUser;
 }
 
+export async function registerUser({
+  email,
+  password,
+}: UserItems): Promise<{ email: string; id: number }> {
+  if (!isValidEmail(email)) {
+    throw new Error("Email invalide");
+  }
+  
+  const existing = await isExistingUser(email);
+  if (existing) {
+    throw new Error("Email already exist");
+  }
+
+  try{
+const hashedPassword = await bcrypt.hash(password, 10);
+  const user = await prisma.user.create({
+    data: {
+      email: email,
+      password: hashedPassword,
+    },
+  });
+
+  return { email: user.email, id: user.id };
+  } catch (e) {
+    throw new Error("Error during the creation of the user");
+  }
+}
