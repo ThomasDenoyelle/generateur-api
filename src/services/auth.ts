@@ -50,3 +50,28 @@ const hashedPassword = await bcrypt.hash(password, 10);
     throw new Error("Error during the creation of the user");
   }
 }
+
+export async function loginUser({
+  email: email,
+  password: password,
+}: UserItems): Promise<{ token: string }> {
+  const user = await isExistingUser(email);
+
+  if (!user) {
+    throw new Error("No account existing with this email");
+  }
+
+  if (!(await bcrypt.compare(password, user.password))) {
+    throw new Error("Invalid Password");
+  }
+
+  const token = jsonwebtoken.sign(
+    { id: user.id },
+    process.env.JWT_SECRET as string,
+    {
+      expiresIn: "24h",
+    },
+  );
+
+  return { token };
+}
