@@ -1,10 +1,9 @@
 import { serve } from "@hono/node-server";
 import { Hono } from "hono";
 import generateRoutes from "./routes/generate.js";
-import { initializeKuromoji } from "./services/kuromoji.js"
+import { initializeKuromoji } from "./services/kuromoji.js";
 
 await initializeKuromoji();
-
 
 const app = new Hono();
 
