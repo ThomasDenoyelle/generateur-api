@@ -41,6 +41,26 @@ app.get("/api/vocabulary-sets/:id", async (c) => {
   }
 });
 
+app.delete("/api/vocabulary-sets/:id", async (c) => {
+  try {
+    const vocabularyId = parseInt(c.req.param("id"));
+    const userId = c.get("userId");
 
+    if (!vocabularyId) {
+      throw new Error("Vocabulary Id missing");
+    }
+
+    const deletedVocabulary = await deleteVocabularySet(userId, vocabularyId);
+
+    if (!deletedVocabulary) {
+      throw new Error("No vocabulary set find");
+    }
+
+    return c.text("VocabularySet deleted successfully");
+  } catch (e) {
+    const message = e instanceof Error ? e.message : "Une erreur est survenue";
+    return c.json({ error: message }, 500);
+  }
+});
 
 export default app;
