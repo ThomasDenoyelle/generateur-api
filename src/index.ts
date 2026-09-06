@@ -3,7 +3,7 @@ import { Hono } from "hono";
 import generateRoutes from "./routes/generate.js";
 import authRoutes from "./routes/auth.js";
 import { initializeKuromoji } from "./services/kuromoji.js";
-import { authMiddleware } from "./middleware/auth.js"
+import { authMiddleware } from "./middleware/auth.js";
 
 console.log("✅ Prisma connected");
 

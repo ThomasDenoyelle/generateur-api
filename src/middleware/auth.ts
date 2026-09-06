@@ -6,16 +6,16 @@ export const authMiddleware = async (c: Context, next: Next) => {
     const header = c.req.header("Authorization");
     const token = header?.split(" ")[1];
 
-    if (!token){
-        return c.json({ error: "Unauthorized" }, 401);
+    if (!token) {
+      return c.json({ error: "Unauthorized" }, 401);
     }
 
     const verifyUser = await verifyToken(token);
-    
-    c.set("userId", verifyUser.id)
+
+    c.set("userId", verifyUser.id);
 
     await next();
   } catch (e) {
     return c.json({ error: "Unauthorized" }, 401);
   }
-}
+};
