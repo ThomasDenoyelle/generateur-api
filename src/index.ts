@@ -1,9 +1,9 @@
 import { serve } from "@hono/node-server";
 import { Hono } from "hono";
-import { prisma } from "./lib/prisma.js"; // ← Import d'abord
 import generateRoutes from "./routes/generate.js";
 import authRoutes from "./routes/auth.js";
 import { initializeKuromoji } from "./services/kuromoji.js";
+import { authMiddleware } from "./middleware/auth.js"
 
 console.log("✅ Prisma connected");
 
@@ -15,6 +15,7 @@ app.get("/", (c) => {
   return c.text("Hello Hono!");
 });
 
+app.use("/api/generate/*", authMiddleware);
 app.route("/", generateRoutes);
 app.route("/", authRoutes);
 
