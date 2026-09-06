@@ -38,6 +38,19 @@ export async function findOneVocabularySets(
   return vocabulary;
 }
 
+export async function deleteVocabularySet(
+  userId: number,
+  vocabularyId: number,
+) {
+  const vocabulary = await prisma.vocabularySet.delete({
+    where: {
+      id: vocabularyId,
+      userId: userId,
+    },
+  });
+
+  return vocabulary;
+}
 
 export type VocabularySetPartial = Prisma.Result<
   typeof prisma.vocabularySet,
