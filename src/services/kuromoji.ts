@@ -1,5 +1,7 @@
+import type { VocabularySet } from "@prisma/client";
 import kuromoji, { type IpadicFeatures } from "kuromoji";
 import { toHiragana } from "wanakana";
+import { prisma } from "../lib/prisma.js";
 
 let tokenizer: kuromoji.Tokenizer<IpadicFeatures> | null = null;
 
@@ -45,4 +47,15 @@ export async function generateVocabulary(
   });
 
   return vocabulary_list;
+}
+
+export async function createVocabularySet(userId: number, title: string, vocabulary: VocabularyItem[]): Promise<VocabularySet> {
+    const vocabularySet = await prisma.vocabularySet.create({
+      data: {
+        title: title,
+        vocabulary: JSON.parse(JSON.stringify(vocabulary)),
+        userId: userId,
+      },
+    });
+    return vocabularySet;
 }
