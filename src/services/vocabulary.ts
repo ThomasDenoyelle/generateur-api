@@ -18,6 +18,27 @@ export async function findAllVocabularySets(
   return vocabularySets;
 }
 
+export async function findOneVocabularySets(
+  userId: number,
+  vocabularyId: number,
+) {
+  const vocabulary = await prisma.vocabularySet.findFirst({
+    select: {
+      id: true,
+      title: true,
+      createdAt: true,
+      vocabulary: true,
+    },
+    where: {
+      id: vocabularyId,
+      userId: userId,
+    },
+  });
+
+  return vocabulary;
+}
+
+
 export type VocabularySetPartial = Prisma.Result<
   typeof prisma.vocabularySet,
   { select: { id: true; title: true; createdAt: true } },
