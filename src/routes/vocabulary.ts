@@ -1,6 +1,8 @@
 import { Hono } from "hono";
 import {
+  deleteVocabularySet,
   findAllVocabularySets,
+  findOneVocabularySets,
 } from "../services/vocabulary.js";
 
 const app = new Hono<{ Variables: { userId: number } }>();
@@ -16,5 +18,29 @@ app.get("/api/vocabulary-sets", async (c) => {
     return c.json({ error: message }, 500);
   }
 });
+
+app.get("/api/vocabulary-sets/:id", async (c) => {
+  try {
+    const vocabularyId = parseInt(c.req.param("id"));
+    const userId = c.get("userId");
+
+    if (!vocabularyId) {
+      throw new Error("Vocabulary Id missing");
+    }
+
+    const vocabularySet = await findOneVocabularySets(userId, vocabularyId);
+
+    if (!vocabularySet) {
+      throw new Error("No vocabulary set find");
+    }
+
+    return c.json(vocabularySet);
+  } catch (e) {
+    const message = e instanceof Error ? e.message : "Une erreur est survenue";
+    return c.json({ error: message }, 500);
+  }
+});
+
+
 
 export default app;
