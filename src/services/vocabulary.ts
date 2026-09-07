@@ -58,7 +58,7 @@ export async function exportPdf(
   vocabularySet: VocabularyPartial,
 ): Promise<Buffer> {
   return new Promise((resolve, reject) => {
-    const pdf = new PDFDocument();
+    const pdf = new PDFDocument({ margin: 50 });
     const chunks: Buffer[] = [];
 
     pdf.on("data", (chunk) => chunks.push(chunk));
@@ -74,33 +74,56 @@ export async function exportPdf(
     );
     pdf.font(fontPath);
 
-    pdf.fontSize(20).text(vocabularySet.title, { align: "center" });
+    pdf.fontSize(24).fillColor("#0e131f").text(vocabularySet.title, { align: "center" });
     pdf.moveDown(0.5);
 
     pdf
       .fontSize(10)
+      .fillColor("gray")
       .text(
-        `Created: ${new Date(vocabularySet.createdAt).toLocaleDateString()}`,
+        `Créé le : ${new Date(vocabularySet.createdAt).toLocaleDateString()}`,
         { align: "center" },
       );
-    pdf.moveDown(1);
+    pdf.moveDown(2);
 
-    pdf.moveTo(50, pdf.y).lineTo(550, pdf.y).stroke();
-    pdf.moveDown(0.5);
+    const tableTop = pdf.y;
+    const colKanjiX = 50;
+    const colReadingX = 200;
+    const colTranslationX = 350;
+    const rowHeight = 30;
 
-    pdf.fontSize(12);
+    pdf.fontSize(12).fillColor("black");
+    pdf.text("Kanji", colKanjiX, tableTop, { underline: false });
+    pdf.text("Lecture", colReadingX, tableTop, { underline: false });
+    pdf.text("Traduction", colTranslationX, tableTop, { underline: false });
+
+    pdf.moveTo(50, tableTop + 20).lineTo(550, tableTop + 20).lineWidth(1).stroke();
+
+    let currentY = tableTop + 35;
     const vocabulary = vocabularySet.vocabulary as any[];
 
     vocabulary.forEach((word) => {
-      pdf.fontSize(14).text(`${word.kanji} (${word.reading})`, {
-        underline: true,
-      });
-
-      if (word.translation) {
-        pdf.fontSize(10).text(`→ ${word.translation}`, { indent: 20 });
+      if (currentY > 750) {
+        pdf.addPage();
+        currentY = 50;
       }
 
-      pdf.moveDown(0.5);
+      pdf.fontSize(14).fillColor("black");
+      pdf.text(word.kanji, colKanjiX, currentY);
+      pdf.fontSize(12).text(word.reading, colReadingX, currentY + 2); 
+      
+      const translationText = word.translation && word.translation.trim() !== "" ? word.translation : "-";
+      pdf.fontSize(11).fillColor("#555555").text(translationText, colTranslationX, currentY + 2);
+
+      pdf.moveTo(50, currentY + rowHeight - 5)
+         .lineTo(550, currentY + rowHeight - 5)
+         .lineWidth(0.5)
+         .strokeColor("lightgray")
+         .stroke();
+      
+      pdf.strokeColor("black");
+
+      currentY += rowHeight;
     });
 
     pdf.end();
