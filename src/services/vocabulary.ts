@@ -1,6 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { prisma } from "../lib/prisma.js";
 import PDFDocument from "pdfkit";
+import path from "path";
 
 export async function findAllVocabularySets(
   userId: number,
@@ -53,7 +54,9 @@ export async function deleteVocabularySet(
   return vocabulary;
 }
 
-export async function exportPdf(vocabularySet: VocabularyPartial): Promise<Buffer> {
+export async function exportPdf(
+  vocabularySet: VocabularyPartial,
+): Promise<Buffer> {
   return new Promise((resolve, reject) => {
     const pdf = new PDFDocument();
     const chunks: Buffer[] = [];
@@ -62,15 +65,24 @@ export async function exportPdf(vocabularySet: VocabularyPartial): Promise<Buffe
     pdf.on("end", () => resolve(Buffer.concat(chunks)));
     pdf.on("error", reject);
 
-    pdf.font("src/assets/fonts/NotoSansJP.ttf");
+    const fontPath = path.join(
+      process.cwd(),
+      "src",
+      "assets",
+      "fonts",
+      "NotoSansJP.ttf",
+    );
+    pdf.font(fontPath);
 
     pdf.fontSize(20).text(vocabularySet.title, { align: "center" });
     pdf.moveDown(0.5);
 
-    pdf.fontSize(10).text(
-      `Created: ${new Date(vocabularySet.createdAt).toLocaleDateString()}`,
-      { align: "center" }
-    );
+    pdf
+      .fontSize(10)
+      .text(
+        `Created: ${new Date(vocabularySet.createdAt).toLocaleDateString()}`,
+        { align: "center" },
+      );
     pdf.moveDown(1);
 
     pdf.moveTo(50, pdf.y).lineTo(550, pdf.y).stroke();
@@ -78,7 +90,7 @@ export async function exportPdf(vocabularySet: VocabularyPartial): Promise<Buffe
 
     pdf.fontSize(12);
     const vocabulary = vocabularySet.vocabulary as any[];
-    
+
     vocabulary.forEach((word) => {
       pdf.fontSize(14).text(`${word.kanji} (${word.reading})`, {
         underline: true,
@@ -103,6 +115,6 @@ export type VocabularySetPartial = Prisma.Result<
 
 export type VocabularyPartial = Prisma.Result<
   typeof prisma.vocabularySet,
-  { select: { id: true; title: true; createdAt: true, vocabulary: true } },
+  { select: { id: true; title: true; createdAt: true; vocabulary: true } },
   "findMany"
 >[number];
