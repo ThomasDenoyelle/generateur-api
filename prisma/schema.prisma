@@ -27,3 +27,13 @@ model VocabularySet {
   userId Int
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 } 
+
+model Dictionary {
+  id    Int     @id @default(autoincrement())
+  kanji String  @unique
+  hiragana String
+  meaning String
+  createdAt DateTime @default(now())
+
+  @@index([kanji])
+}
