@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import {
   deleteVocabularySet,
+  exportPdf,
   findAllVocabularySets,
   findOneVocabularySets,
 } from "../services/vocabulary.js";
@@ -90,6 +91,40 @@ app.get("/api/vocabulary-sets/:id/json", async (c) => {
   } catch (e) {
     const message = e instanceof Error ? e.message : "New error";
     return c.json({ error: message }, 500);
+  }
+});
+
+app.get("/api/vocabulary-sets/:id/pdf", async (c) => {
+  try {
+    const vocabularyId = parseInt(c.req.param("id"));
+    const userId = c.get("userId");
+    if (!vocabularyId) {
+      throw new Error("Vocabulary Id missing");
+    }
+
+    const vocabularySet = await findOneVocabularySets(userId, vocabularyId);
+
+    if (!vocabularySet) {
+      throw new Error("No vocabulary set find");
+    }
+
+    const pdfBuffer = await exportPdf(vocabularySet);
+    c.header(
+      "Content-Disposition",
+      `attachment; filename="vocabulary_${vocabularySet.id}.pdf"`,
+    );
+    c.header("Content-Type", "application/pdf");
+
+    const pdfArrayBuffer = pdfBuffer.buffer.slice(
+      pdfBuffer.byteOffset,
+      pdfBuffer.byteOffset + pdfBuffer.byteLength,
+    ) as ArrayBuffer;
+
+    return c.body(pdfArrayBuffer);
+  } catch (e) {
+    const message = e instanceof Error ? e.message : "New Error";
+    const status = message.includes("not found") ? 404 : 500;
+    return c.json({ error: message }, status);
   }
 });
 
