@@ -11,28 +11,28 @@ datasource db {
   provider = "postgresql"
 }
 
-model User { 
-  id    Int     @id @default(autoincrement()) 
-  email String  @unique
-  password String
-  createdAt DateTime @default(now())
+model User {
+  id             Int             @id @default(autoincrement())
+  email          String          @unique
+  password       String
+  createdAt      DateTime        @default(now())
   vocabularySets VocabularySet[]
-} 
+}
 
-model VocabularySet { 
-  id    Int     @id @default(autoincrement()) 
-  title String
-  createdAt DateTime @default(now())
+model VocabularySet {
+  id         Int      @id @default(autoincrement())
+  title      String
+  createdAt  DateTime @default(now())
   vocabulary Json
-  userId Int
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-} 
+  userId     Int
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
 
 model Dictionary {
-  id    Int     @id @default(autoincrement())
-  kanji String  @unique
-  hiragana String
-  meaning String
+  id        Int      @id @default(autoincrement())
+  kanji     String   @unique
+  hiragana  String
+  meaning   String
   createdAt DateTime @default(now())
 
   @@index([kanji])
