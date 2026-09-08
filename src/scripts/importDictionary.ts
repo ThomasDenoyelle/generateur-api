@@ -11,7 +11,6 @@ const dictionaryPath = path.resolve(
 async function importDictionary() {
   console.log("📖 Loading jmdict-simplified from local JSON...");
 
-  // Lecture native pour contourner l'erreur de la librairie externe
   const rawData = fs.readFileSync(dictionaryPath, "utf-8");
   const dictionary = JSON.parse(rawData);
 
@@ -21,7 +20,6 @@ async function importDictionary() {
   let skipped = 0;
 
   for (const word of dictionary.words) {
-    // Extraction sécurisée du premier Kanji et premier Kana
     const firstKanji =
       word.kanji && word.kanji.length > 0 ? word.kanji[0].text : null;
     const firstKana =

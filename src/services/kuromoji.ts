@@ -27,7 +27,9 @@ interface VocabularyItem {
   translation: string;
 }
 
-export async function generateVocabulary(text: string): Promise<VocabularyItem[]> {
+export async function generateVocabulary(
+  text: string,
+): Promise<VocabularyItem[]> {
   if (!tokenizer) throw new Error("Kuromoji not initialized");
 
   const token = tokenizer.tokenize(text);
@@ -35,18 +37,21 @@ export async function generateVocabulary(text: string): Promise<VocabularyItem[]
     (t) => t.pos === "名詞" || t.pos === "動詞" || t.pos === "形容詞",
   );
 
-  const searchWordsList = filtered_token.map(t => {
-    return (t.basic_form && t.basic_form !== '*') ? t.basic_form : t.surface_form;
+  const searchWordsList = filtered_token.map((t) => {
+    return t.basic_form && t.basic_form !== "*" ? t.basic_form : t.surface_form;
   });
 
-  const searchWordsAndHiragana = searchWordsList.flatMap(word => [word, toHiragana(word)]);
+  const searchWordsAndHiragana = searchWordsList.flatMap((word) => [
+    word,
+    toHiragana(word),
+  ]);
 
   const dictionaries = await prisma.dictionary.findMany({
     where: {
       OR: [
         { kanji: { in: searchWordsAndHiragana } },
-        { hiragana: { in: searchWordsAndHiragana } }
-      ]
+        { hiragana: { in: searchWordsAndHiragana } },
+      ],
     },
   });
 
@@ -60,10 +65,15 @@ export async function generateVocabulary(text: string): Promise<VocabularyItem[]
   const missingSet = new Set<string>();
 
   filtered_token.forEach((t) => {
-    const searchWord = (t.basic_form && t.basic_form !== '*') ? t.basic_form : t.surface_form;
+    const searchWord =
+      t.basic_form && t.basic_form !== "*" ? t.basic_form : t.surface_form;
     const searchHiragana = toHiragana(searchWord);
 
-    if (!translationMap[searchWord] && !translationMap[searchHiragana] && !missingSet.has(searchWord)) {
+    if (
+      !translationMap[searchWord] &&
+      !translationMap[searchHiragana] &&
+      !missingSet.has(searchWord)
+    ) {
       missingWords.push(searchWord);
       missingSet.add(searchWord);
     }
@@ -73,17 +83,20 @@ export async function generateVocabulary(text: string): Promise<VocabularyItem[]
 
   if (missingWords.length > 0 && process.env.DEEPL_API_KEY) {
     try {
-      const deeplResponse = await fetch("https://api-free.deepl.com/v2/translate", {
-        method: "POST",
-        headers: {
-          "Authorization": `DeepL-Auth-Key ${process.env.DEEPL_API_KEY}`,
-          "Content-Type": "application/json",
+      const deeplResponse = await fetch(
+        "https://api-free.deepl.com/v2/translate",
+        {
+          method: "POST",
+          headers: {
+            Authorization: `DeepL-Auth-Key ${process.env.DEEPL_API_KEY}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            text: missingWords,
+            target_lang: "FR",
+          }),
         },
-        body: JSON.stringify({
-          text: missingWords,
-          target_lang: "FR",
-        }),
-      });
+      );
 
       if (deeplResponse.ok) {
         const deeplData = await deeplResponse.json();
@@ -99,16 +112,18 @@ export async function generateVocabulary(text: string): Promise<VocabularyItem[]
             newDictionaryEntries.push({
               kanji: word,
               hiragana: toHiragana(word),
-              meaning: meaning
+              meaning: meaning,
             });
           });
 
           if (newDictionaryEntries.length > 0) {
             await prisma.dictionary.createMany({
               data: newDictionaryEntries,
-              skipDuplicates: true
+              skipDuplicates: true,
             });
-            console.log(`📚 ${newDictionaryEntries.length} nouveaux mots appris et ajoutés au dico !`);
+            console.log(
+              `📚 ${newDictionaryEntries.length} nouveaux mots appris et ajoutés au dico !`,
+            );
           }
         }
       }
@@ -118,10 +133,17 @@ export async function generateVocabulary(text: string): Promise<VocabularyItem[]
   }
 
   const vocabulary_list = filtered_token.map((token) => {
-    const searchWord = (token.basic_form && token.basic_form !== '*') ? token.basic_form : token.surface_form;
+    const searchWord =
+      token.basic_form && token.basic_form !== "*"
+        ? token.basic_form
+        : token.surface_form;
     const searchHiragana = toHiragana(searchWord);
 
-    const translation = translationMap[searchWord] || translationMap[searchHiragana] || deeplTranslations[searchWord] || "";
+    const translation =
+      translationMap[searchWord] ||
+      translationMap[searchHiragana] ||
+      deeplTranslations[searchWord] ||
+      "";
 
     return {
       kanji: token.surface_form,
@@ -130,7 +152,7 @@ export async function generateVocabulary(text: string): Promise<VocabularyItem[]
     };
   });
 
-  return vocabulary_list.filter(item => item.translation !== "");
+  return vocabulary_list.filter((item) => item.translation !== "");
 }
 
 export async function createVocabularySet(
