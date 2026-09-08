@@ -74,7 +74,10 @@ export async function exportPdf(
     );
     pdf.font(fontPath);
 
-    pdf.fontSize(24).fillColor("#0e131f").text(vocabularySet.title, { align: "center" });
+    pdf
+      .fontSize(24)
+      .fillColor("#0e131f")
+      .text(vocabularySet.title, { align: "center" });
     pdf.moveDown(0.5);
 
     pdf
@@ -97,7 +100,11 @@ export async function exportPdf(
     pdf.text("Lecture", colReadingX, tableTop, { underline: false });
     pdf.text("Traduction", colTranslationX, tableTop, { underline: false });
 
-    pdf.moveTo(50, tableTop + 20).lineTo(550, tableTop + 20).lineWidth(1).stroke();
+    pdf
+      .moveTo(50, tableTop + 20)
+      .lineTo(550, tableTop + 20)
+      .lineWidth(1)
+      .stroke();
 
     let currentY = tableTop + 35;
     const vocabulary = vocabularySet.vocabulary as any[];
@@ -110,17 +117,24 @@ export async function exportPdf(
 
       pdf.fontSize(14).fillColor("black");
       pdf.text(word.kanji, colKanjiX, currentY);
-      pdf.fontSize(12).text(word.reading, colReadingX, currentY + 2); 
-      
-      const translationText = word.translation && word.translation.trim() !== "" ? word.translation : "-";
-      pdf.fontSize(11).fillColor("#555555").text(translationText, colTranslationX, currentY + 2);
+      pdf.fontSize(12).text(word.reading, colReadingX, currentY + 2);
 
-      pdf.moveTo(50, currentY + rowHeight - 5)
-         .lineTo(550, currentY + rowHeight - 5)
-         .lineWidth(0.5)
-         .strokeColor("lightgray")
-         .stroke();
-      
+      const translationText =
+        word.translation && word.translation.trim() !== ""
+          ? word.translation
+          : "-";
+      pdf
+        .fontSize(11)
+        .fillColor("#555555")
+        .text(translationText, colTranslationX, currentY + 2);
+
+      pdf
+        .moveTo(50, currentY + rowHeight - 5)
+        .lineTo(550, currentY + rowHeight - 5)
+        .lineWidth(0.5)
+        .strokeColor("lightgray")
+        .stroke();
+
       pdf.strokeColor("black");
 
       currentY += rowHeight;
