@@ -30,7 +30,7 @@ model VocabularySet {
 
 model Dictionary {
   id        Int      @id @default(autoincrement())
-  kanji     String   @unique
+  kanji     String?
   hiragana  String
   meaning   String
   createdAt DateTime @default(now())
