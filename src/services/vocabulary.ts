@@ -58,7 +58,7 @@ export async function exportPdf(
   vocabularySet: VocabularyPartial,
 ): Promise<Buffer> {
   return new Promise((resolve, reject) => {
-    const pdf = new PDFDocument({ margin: 50 });
+    const pdf = new PDFDocument({ margin: 50, autoFirstPage: true });
     const chunks: Buffer[] = [];
 
     pdf.on("data", (chunk) => chunks.push(chunk));
@@ -75,10 +75,10 @@ export async function exportPdf(
     pdf.font(fontPath);
 
     pdf
-      .fontSize(24)
+      .fontSize(22)
       .fillColor("#0e131f")
       .text(vocabularySet.title, { align: "center" });
-    pdf.moveDown(0.5);
+    pdf.moveDown(0.3);
 
     pdf
       .fontSize(10)
@@ -87,57 +87,69 @@ export async function exportPdf(
         `Créé le : ${new Date(vocabularySet.createdAt).toLocaleDateString()}`,
         { align: "center" },
       );
-    pdf.moveDown(2);
+    pdf.moveDown(1.5);
 
-    const tableTop = pdf.y;
     const colKanjiX = 50;
-    const colReadingX = 200;
-    const colTranslationX = 350;
-    const rowHeight = 30;
+    const colReadingX = 190;
+    const colTranslationX = 330;
+    const tableWidth = 500;
+    const translationColWidth = 210;
 
-    pdf.fontSize(12).fillColor("black");
-    pdf.text("Kanji", colKanjiX, tableTop, { underline: false });
-    pdf.text("Lecture", colReadingX, tableTop, { underline: false });
-    pdf.text("Traduction", colTranslationX, tableTop, { underline: false });
+    const drawTableHeader = (y: number) => {
+      pdf.fontSize(11).fillColor("#111827");
+      pdf.text("Kanji", colKanjiX, y, { width: 130 });
+      pdf.text("Lecture", colReadingX, y, { width: 130 });
+      pdf.text("Traduction", colTranslationX, y, { width: translationColWidth });
 
-    pdf
-      .moveTo(50, tableTop + 20)
-      .lineTo(550, tableTop + 20)
-      .lineWidth(1)
-      .stroke();
+      pdf
+        .moveTo(50, y + 16)
+        .lineTo(550, y + 16)
+        .lineWidth(1)
+        .strokeColor("#9ca3af")
+        .stroke();
 
-    let currentY = tableTop + 35;
+      return y + 26;
+    };
+
+    let currentY = drawTableHeader(pdf.y);
     const vocabulary = vocabularySet.vocabulary as any[];
 
     vocabulary.forEach((word) => {
-      if (currentY > 750) {
-        pdf.addPage();
-        currentY = 50;
-      }
-
-      pdf.fontSize(14).fillColor("black");
-      pdf.text(word.kanji, colKanjiX, currentY);
-      pdf.fontSize(12).text(word.reading, colReadingX, currentY + 2);
-
       const translationText =
         word.translation && word.translation.trim() !== ""
           ? word.translation
           : "-";
-      pdf
-        .fontSize(11)
-        .fillColor("#555555")
-        .text(translationText, colTranslationX, currentY + 2);
+
+      pdf.fontSize(10);
+      const textHeight = pdf.heightOfString(translationText, {
+        width: translationColWidth,
+      });
+      const currentRowHeight = Math.max(textHeight + 12, 28);
+
+      if (currentY + currentRowHeight > 740) {
+        pdf.addPage();
+        currentY = drawTableHeader(50);
+      }
+
+      pdf.fontSize(13).fillColor("#000000");
+      pdf.text(word.kanji, colKanjiX, currentY, { width: 130 });
+
+      pdf.fontSize(11).fillColor("#374151");
+      pdf.text(word.reading, colReadingX, currentY + 2, { width: 130 });
+
+      pdf.fontSize(10).fillColor("#4b5563");
+      pdf.text(translationText, colTranslationX, currentY + 2, {
+        width: translationColWidth,
+      });
 
       pdf
-        .moveTo(50, currentY + rowHeight - 5)
-        .lineTo(550, currentY + rowHeight - 5)
+        .moveTo(50, currentY + currentRowHeight - 4)
+        .lineTo(550, currentY + currentRowHeight - 4)
         .lineWidth(0.5)
-        .strokeColor("lightgray")
+        .strokeColor("#e5e7eb")
         .stroke();
 
-      pdf.strokeColor("black");
-
-      currentY += rowHeight;
+      currentY += currentRowHeight;
     });
 
     pdf.end();
