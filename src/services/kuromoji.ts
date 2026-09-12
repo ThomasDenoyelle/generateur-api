@@ -152,7 +152,15 @@ export async function generateVocabulary(
     };
   });
 
-  return vocabulary_list.filter((item) => item.translation !== "");
+  const uniqueMap = new Map<string, VocabularyItem>();
+
+  vocabulary_list.forEach((item) => {
+    if (item.translation !== "" && !uniqueMap.has(item.kanji)) {
+      uniqueMap.set(item.kanji, item);
+    }
+  });
+
+  return Array.from(uniqueMap.values());
 }
 
 export async function createVocabularySet(
