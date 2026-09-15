@@ -5,6 +5,7 @@ import authRoutes from "./routes/auth.js";
 import vocabularyRoutes from "./routes/vocabulary.js";
 import { initializeKuromoji } from "./services/kuromoji.js";
 import { authMiddleware } from "./middleware/auth.js";
+import { cors } from 'hono/cors'
 
 console.log("✅ Prisma connected");
 
@@ -12,9 +13,11 @@ await initializeKuromoji();
 
 const app = new Hono();
 
-app.get("/", (c) => {
-  return c.text("Hello Hono!");
-});
+app.use('/api/*', cors({
+  origin: 'http://localhost:5173', // Remplace par le port exact de ton frontend Vite
+  allowHeaders: ['Content-Type', 'Authorization'],
+  allowMethods: ['POST', 'GET', 'OPTIONS'],
+}))
 
 app.use("/api/generate/*", authMiddleware);
 app.route("/", generateRoutes);
