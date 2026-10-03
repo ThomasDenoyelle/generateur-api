@@ -99,7 +99,9 @@ export async function exportPdf(
       pdf.fontSize(11).fillColor("#111827");
       pdf.text("Kanji", colKanjiX, y, { width: 130 });
       pdf.text("Lecture", colReadingX, y, { width: 130 });
-      pdf.text("Traduction", colTranslationX, y, { width: translationColWidth });
+      pdf.text("Traduction", colTranslationX, y, {
+        width: translationColWidth,
+      });
 
       pdf
         .moveTo(50, y + 16)
