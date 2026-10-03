@@ -8,7 +8,7 @@ app.post("/api/generate", async (c) => {
     const body = await c.req.json();
     const { text, title } = body;
 
-    if (!text || !title) {
+    if (!text || typeof text !== "string") {
       return c.json({ error: "Text and title are required" }, 400);
     }
     const vocabulary = await generateVocabulary(text);
