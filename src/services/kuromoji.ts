@@ -162,18 +162,3 @@ export async function generateVocabulary(
 
   return Array.from(uniqueMap.values());
 }
-
-export async function createVocabularySet(
-  userId: number,
-  title: string,
-  vocabulary: VocabularyItem[],
-): Promise<VocabularySet> {
-  const vocabularySet = await prisma.vocabularySet.create({
-    data: {
-      title: title,
-      vocabulary: JSON.parse(JSON.stringify(vocabulary)),
-      userId: userId,
-    },
-  });
-  return vocabularySet;
-}
