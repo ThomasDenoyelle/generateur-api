@@ -1,11 +1,7 @@
 import { serve } from "@hono/node-server";
 import { Hono } from "hono";
 import generateRoutes from "./routes/generate.js";
-import authRoutes from "./routes/auth.js";
-import vocabularyRoutes from "./routes/vocabulary.js";
 import { initializeKuromoji } from "./services/kuromoji.js";
-import { authMiddleware } from "./middleware/auth.js";
-import { cors } from "hono/cors";
 
 console.log("✅ Prisma connected");
 
@@ -13,12 +9,17 @@ await initializeKuromoji();
 
 const app = new Hono();
 
-app.use("/*", cors());
+app.use("/api/*", async (c, next) => {
+  const apiKey = c.req.header("X-API-KEY");
 
-app.use("/api/generate/*", authMiddleware);
+  if (!apiKey || apiKey !== process.env.INTERNAL_API_KEY) {
+    return c.json({ error: "Unauthorized: Invalid API Key" }, 401);
+  }
+
+  await next();
+});
+
 app.route("/", generateRoutes);
-app.route("/", authRoutes);
-app.route("/", vocabularyRoutes);
 
 serve(
   {
