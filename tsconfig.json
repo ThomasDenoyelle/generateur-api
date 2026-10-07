@@ -13,5 +13,5 @@
     "rootDir": "./src",
     "outDir": "./dist"
   },
-  "exclude": ["node_modules", "prisma7.config.ts", "prisma/"]
+  "exclude": ["node_modules", "prisma7.config.ts", "prisma/", "prisma.config.ts"]
 }
