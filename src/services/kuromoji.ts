@@ -1,4 +1,3 @@
-import type { VocabularySet } from "@prisma/client";
 import kuromoji, { type IpadicFeatures } from "kuromoji";
 import { toHiragana } from "wanakana";
 import { prisma } from "../lib/prisma.js";
